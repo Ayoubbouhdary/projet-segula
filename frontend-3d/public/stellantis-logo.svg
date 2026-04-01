@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 120" width="100%" height="100%">
+  <defs>
+    <style>
+      .cls-text {
+        font-family: 'Eurostile', 'Arial', sans-serif;
+        font-size: 58px;
+        font-weight: 900;
+        fill: #14345B;
+        letter-spacing: 0.25em;
+      }
+      .cls-dot {
+        fill: #E31A22;
+      }
+      .cls-orbital {
+        fill: #14345B;
+      }
+    </style>
+  </defs>
+
+  <!-- Texte de base -->
+  <text x="5" y="80" class="cls-text">STELL  NTIS</text>
+
+  <!-- Remplacement de la lettre A spécifique (en forme de chevron) -->
+  <path d="M 283 31 L 315 80 L 295 80 L 283 58 L 271 80 L 251 80 Z" fill="#14345B" />
+
+  <!-- Point Rouge -->
+  <circle cx="215" cy="20" r="5" class="cls-dot" />
+
+  <!-- Points Oraux / Galaxie (Forme d'Halo autour du A) -->
+  <g class="cls-orbital">
+    <!-- Cercles centraux -->
+    <circle cx="283" cy="15" r="3" />
+    <circle cx="270" cy="20" r="2.5" />
+    <circle cx="296" cy="20" r="2.5" />
+    <circle cx="260" cy="32" r="2" />
+    <circle cx="306" cy="32" r="2" />
+    <circle cx="253" cy="50" r="1.5" />
+    <circle cx="313" cy="50" r="1.5" />
+    <circle cx="255" cy="70" r="2" />
+    <circle cx="311" cy="70" r="2" />
+    
+    <!-- Anneau extérieur -->
+    <circle cx="283" cy="5" r="2" />
+    <circle cx="283" cy="95" r="2" />
+    <circle cx="245" cy="35" r="1.5" />
+    <circle cx="321" cy="35" r="1.5" />
+    <circle cx="245" cy="65" r="1.5" />
+    <circle cx="321" cy="65" r="1.5" />
+    <circle cx="265" cy="85" r="2.5" />
+    <circle cx="301" cy="85" r="2.5" />
+    <circle cx="283" cy="108" r="1" />
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: homologation-api
+  
+  # Configuration Base de données H2 (Mémoire) pour le développement
+  datasource:
+    url: jdbc:h2:mem:homologationdb
+    driverClassName: org.h2.Driver
+    username: sa
+    password: password
+  
+  # Hibernate
+  jpa:
+    defer-datasource-initialization: true
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop # Crée les tables au démarrage et les supprime à l'arrêt
+    show-sql: true # Affiche les requêtes SQL dans la console (pour le débug)
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Console H2 (accessible via localhost:8080/h2-console)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      
+server:
+  port: 8080
