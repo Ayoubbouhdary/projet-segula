@@ -123,7 +123,7 @@ export default function VehiclesPage() {
     <div className="page-pad">
       <div className="viewer-toolbar">
         <button type="button" className="back-link" onClick={() => navigate('/')}>
-          <ArrowLeft size={16} /> Retour au Dashboard
+          <ArrowLeft size={16} /> Retour au tableau de bord
         </button>
       </div>
 

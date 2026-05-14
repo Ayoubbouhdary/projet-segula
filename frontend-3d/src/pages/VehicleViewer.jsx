@@ -111,8 +111,8 @@ export default function VehicleViewer() {
   return (
     <div className="page-pad viewer-page">
       <div className="viewer-toolbar">
-        <button type="button" className="back-link" onClick={() => navigate('/vehicules')}>
-          <ArrowLeft size={18} /> Retour aux véhicules
+        <button type="button" className="back-link" onClick={() => navigate('/')}>
+          <ArrowLeft size={18} /> Retour au tableau de bord
         </button>
         <div className="viewer-title-block">
           <span className="chip-type">{vehicle.type}</span>
@@ -136,7 +136,7 @@ export default function VehicleViewer() {
             vehicle={vehicle}
             vehicleType={vehicle.type}
             activeComponentId={activeComponentId}
-            onExportPdf={() => window.print()}
+            onExportPdf={() => globalThis.print()}
           />
         </div>
       </div>
