@@ -2,7 +2,6 @@ import React, { Suspense, useMemo, useRef, useState, useCallback } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import {
   OrbitControls,
-  Environment,
   ContactShadows,
   useGLTF,
   Html,
@@ -10,6 +9,7 @@ import {
   Center,
   Line,
   Billboard,
+  Environment,
 } from '@react-three/drei';
 import * as THREE from 'three';
 import { getComponentsForViewer } from '../data/components3D';
@@ -74,6 +74,24 @@ function VehicleModel({ path, onLoad }) {
       if (child.isMesh) {
         child.castShadow = true;
         child.receiveShadow = true;
+        if (child.material) {
+          child.material.envMapIntensity = 3;
+          child.material.needsUpdate = true;
+          
+          const matName = (child.material.name || '').toLowerCase();
+          const meshName = (child.name || '').toLowerCase();
+          
+          // Identifier les pneus et les vitres pour ne pas les peindre
+          const isTireOrRubber = matName.includes('rubber') || matName.includes('tire') || meshName.includes('wheel');
+          const isGlass = child.material.transparent || child.material.opacity < 1 || matName.includes('glass') || matName.includes('window');
+          
+          // Changer la peinture de carrosserie noire en rouge
+          if (!isTireOrRubber && !isGlass && child.material.color) {
+            if (child.material.color.getHex() < 0x333333) { 
+              child.material.color.setHex(0xdc2626); // Peinture rouge (Tailwind red-600)
+            }
+          }
+        }
       }
     });
   }, [scene]);
@@ -258,17 +276,20 @@ export default function Vehicle3D({
     >
       <Canvas shadows camera={{ position: [3.6, 1.55, 3.6], fov: 42 }} gl={{ antialias: true }}>
         <Suspense fallback={<Loader />}>
-          <color attach="background" args={['#0A0E1A']} />
-          <ambientLight intensity={0.35} />
+          <color attach="background" args={['#1E293B']} />
+          <Environment preset="studio" />
+          <ambientLight intensity={3} />
           <directionalLight
-            position={[6, 10, 6]}
-            intensity={1.35}
+            position={[10, 15, 10]}
+            intensity={4}
             castShadow
             shadow-mapSize-width={2048}
             shadow-mapSize-height={2048}
           />
-          <directionalLight position={[-5, 4, -4]} intensity={0.45} color="#93C5FD" />
-          <Environment preset="studio" />
+          <directionalLight position={[-10, 10, -10]} intensity={2.5} color="#ffffff" />
+          <directionalLight position={[0, 10, -10]} intensity={2} color="#ffffff" />
+          <directionalLight position={[0, -5, 0]} intensity={1.5} color="#ffffff" />
+          <hemisphereLight args={['#ffffff', '#444466', 1.5]} />
           <Bounds fit clip observe margin={1.25}>
             <Center>
               <ModelErrorBoundary>

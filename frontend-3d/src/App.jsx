@@ -7,13 +7,18 @@ import VehiclesPage from './pages/VehiclesPage';
 import VehicleViewer from './pages/VehicleViewer';
 import RegulationsPage from './pages/RegulationsPage';
 import EssaisPage from './pages/EssaisPage';
+import PropulsionSelectPage from './pages/PropulsionSelectPage';
 import { VehicleTypeProvider } from './context/VehicleTypeContext';
 
 function App() {
   const [authenticated, setAuthenticated] = useState(false);
   const [initialized, setInitialized] = useState(false);
+  const didInit = React.useRef(false); // Guard contre le double montage React 18 Strict Mode
 
   useEffect(() => {
+    if (didInit.current) return; // Déjà initialisé, on ne recommence pas
+    didInit.current = true;
+
     keycloak.init({ 
       onLoad: 'login-required',
       checkLoginIframe: false,
@@ -58,6 +63,7 @@ function App() {
         <Routes>
           <Route element={<MainLayout keycloak={keycloak} />}>
             <Route path="/" element={<HomeDashboard />} />
+            <Route path="/propulsion/:vehicleType" element={<PropulsionSelectPage />} />
             <Route path="/vehicules" element={<VehiclesPage />} />
             <Route path="/vehicule/:vehicleId" element={<VehicleViewer />} />
             <Route path="/reglements" element={<RegulationsPage />} />

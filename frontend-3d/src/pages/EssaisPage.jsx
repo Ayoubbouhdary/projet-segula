@@ -1,10 +1,15 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BarChart2, Calendar, CheckCircle, Clock } from 'lucide-react';
+import { BarChart2, CheckCircle, Clock, ArrowLeft } from 'lucide-react';
 
 export default function EssaisPage() {
+  const navigate = useNavigate();
   return (
     <div className="page-pad">
+      <button type="button" className="back-link" onClick={() => navigate('/')} style={{ marginBottom: '1.5rem' }}>
+        <ArrowLeft size={16} /> Retour au tableau de bord
+      </button>
       <div className="section-header">
         <h1 className="page-h1">Campagnes d'Essais</h1>
         <p className="page-lead">Suivi des essais d'homologation et rapports de performance NVH, CO2 et Sécurité.</p>
@@ -48,9 +53,9 @@ export default function EssaisPage() {
         <h3 style={{ marginBottom: '1.5rem' }}>Planning des essais à venir</h3>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {[
-            { date: '15 Mai', car: 'Peugeot 308 PHEV', test: 'R51 Bruit', status: 'Confirmé' },
-            { date: '17 Mai', car: 'Opel Astra ICE', test: 'WLTP Emissions', status: 'En attente' },
-            { date: '20 Mai', car: 'Citroën C5 X', test: 'R10 CEM', status: 'Planifié' },
+            { date: '15 Mai', car: 'Peugeot 308 PHEV', test: 'R51 Bruit' },
+            { date: '17 Mai', car: 'Opel Astra ICE',    test: 'WLTP Émissions' },
+            { date: '20 Mai', car: 'Citroën C5 X',      test: 'R10 CEM' },
           ].map((item, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'center', padding: '1rem', borderBottom: '1px solid #f1f5f9' }}>
               <div style={{ width: '80px', fontWeight: 700 }}>{item.date}</div>
@@ -58,7 +63,6 @@ export default function EssaisPage() {
                 <div style={{ fontWeight: 700 }}>{item.car}</div>
                 <div className="muted" style={{ fontSize: '0.85rem' }}>{item.test}</div>
               </div>
-              <span className="chip-type">{item.status}</span>
             </div>
           ))}
         </div>

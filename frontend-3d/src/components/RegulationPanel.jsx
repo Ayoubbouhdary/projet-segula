@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, FileDown, ChevronDown, FileText } from 'lucide-react';
 import {
@@ -7,11 +7,6 @@ import {
   hasDifference,
 } from '../data/regulations';
 import { getComponent } from '../data/components3D';
-
-function StatusBadge({ demoStatus }) {
-  // Supprim├® selon la demande utilisateur
-  return null;
-}
 
 export function PdfViewerModal({ reg, onClose }) {
   if (!reg) return null;
@@ -28,75 +23,75 @@ export function PdfViewerModal({ reg, onClose }) {
       }}>
         {/* Header */}
         <div style={{
-          padding: '1rem 1.5rem', borderBottom: '1px solid #e2e8f0', display: 'flex', 
+          padding: '1rem 1.5rem', borderBottom: '1px solid #e2e8f0', display: 'flex',
           justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <FileText size={28} color="#dc2626" />
             <div>
               <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a' }}>{reg.code} - {reg.name}</div>
-              <div style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 500 }}>Fiche de Synth├¿se et Guide de Consultation</div>
+              <div style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 500 }}>Fiche de Synthèse et Guide de Consultation</div>
             </div>
           </div>
           <button onClick={onClose} style={{ padding: '0.5rem', background: 'transparent', border: 'none', cursor: 'pointer', color: '#64748b' }}>
             <X size={28} />
           </button>
         </div>
-        
-        {/* Fake PDF Content */}
+
+        {/* PDF Content */}
         <div style={{ flex: 1, padding: '2rem 10%', overflowY: 'auto', background: '#cbd5e1' }}>
-          <div style={{ 
-            background: '#fff', minHeight: '100%', padding: '4rem', 
-            boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)', borderRadius: '4px' 
+          <div style={{
+            background: '#fff', minHeight: '100%', padding: '4rem',
+            boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)', borderRadius: '4px'
           }}>
             <h1 style={{ textAlign: 'center', color: '#1e293b', marginBottom: '2rem', borderBottom: '3px solid #dc2626', paddingBottom: '1rem', letterSpacing: '0.05em' }}>
-              FICHE DE SYNTH├êSE - R├êGLEMENT OFFICIEL
+              FICHE DE SYNTHÈSE - RÈGLEMENT OFFICIEL
             </h1>
-            
+
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3rem', fontSize: '0.9rem', color: '#475569' }}>
-              <div><strong>R├¿glement :</strong> {reg.code}</div>
+              <div><strong>Règlement :</strong> {reg.code}</div>
             </div>
 
-            <h3 style={{ marginTop: '2rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>1. Description D├®taill├®e du R├¿glement</h3>
+            <h3 style={{ marginTop: '2rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>1. Description Détaillée du Règlement</h3>
             <div style={{ marginTop: '1rem', lineHeight: 1.7, color: '#334155', textAlign: 'justify', whiteSpace: 'pre-line' }}>
               {reg.detailedDescription || reg.summary}
             </div>
-            
+
             {reg.pdfContent && (
               <>
-                <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>2. Proc├®dure d'Essai (M├®thodologie)</h3>
+                <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>2. Procédure d&apos;Essai (Méthodologie)</h3>
                 <div style={{ marginTop: '1rem', lineHeight: 1.7, color: '#334155', textAlign: 'justify', whiteSpace: 'pre-line' }}>
                   {reg.pdfContent.procedure}
                 </div>
               </>
             )}
-            
+
             <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>
-              {reg.pdfContent ? '3.' : '2.'} Exigences d'homologation techniques
+              {reg.pdfContent ? '3.' : '2.'} Exigences d&apos;homologation techniques
             </h3>
             <ul style={{ marginTop: '1.5rem', lineHeight: 2, color: '#334155', listStyleType: 'square', paddingLeft: '1.5rem' }}>
               {reg.conditions.map((c, i) => (
-                <li key={i}><strong>{c.param} :</strong> {c.value} <span style={{color: '#94a3b8', fontSize: '0.85em'}}>({c.applicableTo.join(', ')})</span></li>
+                <li key={i}><strong>{c.param} :</strong> {c.value} <span style={{ color: '#94a3b8', fontSize: '0.85em' }}>({c.applicableTo.join(', ')})</span></li>
               ))}
             </ul>
 
             {reg.pdfContent && (
               <>
-                <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>4. Points Cl├®s & Crit├¿res d'├ëvaluation</h3>
+                <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>4. Points Clés &amp; Critères d&apos;Évaluation</h3>
                 <ul style={{ marginTop: '1.5rem', lineHeight: 2, color: '#334155', listStyleType: 'square', paddingLeft: '1.5rem' }}>
                   {reg.pdfContent.pointsCles.map((pt, i) => (
                     <li key={i}>{pt}</li>
                   ))}
                 </ul>
 
-                <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>5. Historique & Application</h3>
+                <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>5. Historique &amp; Application</h3>
                 <div style={{ marginTop: '1rem', lineHeight: 1.7, color: '#334155', textAlign: 'justify', whiteSpace: 'pre-line' }}>
                   {reg.pdfContent.historique}
                 </div>
 
                 {reg.pdfContent.implications && (
                   <>
-                    <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>6. Implications Industrielles & Ing├®nierie</h3>
+                    <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>6. Implications Industrielles &amp; Ingénierie</h3>
                     <div style={{ marginTop: '1rem', lineHeight: 1.7, color: '#334155', textAlign: 'justify', whiteSpace: 'pre-line' }}>
                       {reg.pdfContent.implications}
                     </div>
@@ -105,7 +100,7 @@ export function PdfViewerModal({ reg, onClose }) {
 
                 {reg.pdfContent.annexes && (
                   <>
-                    <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>7. Annexes Techniques & D├®rogations</h3>
+                    <h3 style={{ marginTop: '3rem', borderBottom: '1px solid #e2e8f0', paddingBottom: '0.5rem', color: '#0f172a' }}>7. Annexes Techniques &amp; Dérogations</h3>
                     <ul style={{ marginTop: '1.5rem', lineHeight: 2, color: '#334155', listStyleType: 'square', paddingLeft: '1.5rem' }}>
                       {reg.pdfContent.annexes.map((anx, i) => (
                         <li key={i}>{anx}</li>
@@ -115,7 +110,6 @@ export function PdfViewerModal({ reg, onClose }) {
                 )}
               </>
             )}
-            
           </div>
         </div>
       </div>
@@ -143,15 +137,8 @@ function ConditionRow({ condition, vehicleType }) {
   );
 }
 
-function RegulationAccordionItem({
-  reg,
-  vehicleType,
-  open,
-  onToggle,
-  compareMode,
-  onOpenPdf,
-}) {
-  const cat = REGULATION_CATEGORIES[reg.category] || { icon: '­ƒôï' };
+function RegulationAccordionItem({ reg, vehicleType, open, onToggle, compareMode, onOpenPdf }) {
+  const cat = REGULATION_CATEGORIES[reg.category] || { icon: '📋' };
   const differs = hasDifference(reg.key);
 
   return (
@@ -162,12 +149,12 @@ function RegulationAccordionItem({
           <div>
             <div className="rp-acc-line">
               <span className="rp-code">{reg.code}</span>
-              <span className="rp-sep">ÔÇö</span>
+              <span className="rp-sep">—</span>
               <span className="rp-name">{reg.name}</span>
               <ApplicabilityBadge reg={reg} />
             </div>
             {differs && compareMode && (
-              <div className="rp-diff-hint">Seuils diff├®renci├®s M1 / N1 dans le tableau</div>
+              <div className="rp-diff-hint">Seuils différenciés M1 / N1 dans le tableau</div>
             )}
           </div>
         </div>
@@ -193,7 +180,7 @@ function RegulationAccordionItem({
             </table>
             {vehicleType === 'M1' && reg.specificM1?.length > 0 && (
               <div className="rp-specific">
-                <div className="rp-specific-title">Sp├®cificit├®s M1</div>
+                <div className="rp-specific-title">Spécificités M1</div>
                 <ul>
                   {reg.specificM1.map((t) => (
                     <li key={t}>{t}</li>
@@ -203,7 +190,7 @@ function RegulationAccordionItem({
             )}
             {vehicleType === 'N1' && reg.specificN1?.length > 0 && (
               <div className="rp-specific rp-specific-n1">
-                <div className="rp-specific-title">Sp├®cificit├®s N1</div>
+                <div className="rp-specific-title">Spécificités N1</div>
                 <ul>
                   {reg.specificN1.map((t) => (
                     <li key={t}>{t}</li>
@@ -212,18 +199,15 @@ function RegulationAccordionItem({
               </div>
             )}
 
-            {/* Bouton pour ouvrir la fiche de synth├¿se PDF */}
+            {/* Bouton fiche de synthèse */}
             <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0' }}>
-              <button 
-                type="button" 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenPdf(reg);
-                }}
-                style={{ 
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', width: '100%', 
-                  padding: '0.75rem 1rem', background: 'rgba(37, 99, 235, 0.04)', 
-                  color: 'var(--accent-blue)', border: '1px dashed rgba(37, 99, 235, 0.3)', 
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onOpenPdf(reg); }}
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', width: '100%',
+                  padding: '0.75rem 1rem', background: 'rgba(37, 99, 235, 0.04)',
+                  color: 'var(--accent-blue)', border: '1px dashed rgba(37, 99, 235, 0.3)',
                   borderRadius: '8px', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer',
                   transition: 'all 0.2s ease-in-out'
                 }}
@@ -236,7 +220,7 @@ function RegulationAccordionItem({
                   e.currentTarget.style.borderColor = 'rgba(37, 99, 235, 0.3)';
                 }}
               >
-                <FileText size={16} strokeWidth={2.5} /> Consulter la fiche de synth├¿se PDF ({reg.code})
+                <FileText size={16} strokeWidth={2.5} /> Consulter la fiche de synthèse PDF ({reg.code})
               </button>
             </div>
           </motion.div>
@@ -246,13 +230,7 @@ function RegulationAccordionItem({
   );
 }
 
-export default function RegulationPanel({
-  vehicle,
-  vehicleType,
-  activeComponentId,
-  onClose,
-  onExportPdf,
-}) {
+export default function RegulationPanel({ vehicle, vehicleType, activeComponentId, onClose, onExportPdf }) {
   const [compareMode, setCompareMode] = useState(false);
   const [openKeys, setOpenKeys] = useState(() => new Set());
   const [selectedPdfReg, setSelectedPdfReg] = useState(null);
@@ -297,7 +275,7 @@ export default function RegulationPanel({
     >
       <div className="rp-header">
         <div>
-          <div className="rp-kicker">V├®hicule s├®lectionn├®</div>
+          <div className="rp-kicker">Véhicule sélectionné</div>
           <h2 className="rp-h2">{vehicle?.name}</h2>
           <div className="rp-meta">
             <span className={`rp-type-tag ${vehicleType === 'M1' ? 'm1' : 'n1'}`}>{vehicleType}</span>
@@ -319,7 +297,7 @@ export default function RegulationPanel({
               checked={compareMode}
               onChange={(e) => setCompareMode(e.target.checked)}
             />
-            Afficher les ├®carts M1 / N1
+            Afficher les écarts M1 / N1
           </label>
         )}
       </div>

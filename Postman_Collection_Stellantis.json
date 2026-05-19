@@ -1,0 +1,160 @@
+{
+	"info": {
+		"_postman_id": "402f10b2-723f-42a0-bd74-325b3e15779c",
+		"name": "Stellantis Homologation API",
+		"description": "Collection de requêtes officielles pour tester l'API du backend de la plateforme d'homologation Stellantis.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Vehicles",
+			"item": [
+				{
+					"name": "Get All Vehicles",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/vehicles",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"vehicles"
+							]
+						},
+						"description": "Récupère tous les véhicules (M1 et N1) enregistrés en base de données."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vehicles by Type (M1)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/vehicles?type=M1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"vehicles"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "M1"
+								}
+							]
+						},
+						"description": "Filtre les véhicules par type (ex: M1 ou N1)."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vehicle by Code",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/vehicles/p208",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"vehicles",
+								"p208"
+							]
+						},
+						"description": "Récupère un véhicule spécifique par son code d'identification."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints relatifs à la gestion de la flotte de véhicules."
+		},
+		{
+			"name": "Regulations",
+			"item": [
+				{
+					"name": "Get All Regulations",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/regulations",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"regulations"
+							]
+						},
+						"description": "Récupère la liste de tous les règlements d'homologation."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Regulation by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/regulations/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"regulations",
+								"1"
+							]
+						},
+						"description": "Récupère le détail complet d'un règlement spécifique, y compris les conditions d'essai et la procédure."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Vehicle Systems",
+			"item": [
+				{
+					"name": "Get All Systems",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/systems",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"systems"
+							]
+						},
+						"description": "Récupère les systèmes du véhicule (Moteur, Freins, etc.)."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

@@ -13,14 +13,10 @@ export default function VehicleViewer() {
   const navigate = useNavigate();
   const { setVehicleType } = useVehicleType();
   const [activeComponentId, setActiveComponentId] = useState(null);
-  const [systemsNote, setSystemsNote] = useState(null);
   const [vehicle, setVehicle] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // ── SOLUTION 2 : Preload GLB en PARALLÈLE de l'appel API ──────────────────
-  // On connaît le vehicleId dès l'URL → on récupère le modelFile localement
-  // sans attendre la réponse du backend, et on démarre le téléchargement GLB
-  // immédiatement (useGLTF met le fichier en cache pour le composant Vehicle3D).
+  // Preload GLB en parallèle de l'appel API
   useEffect(() => {
     const localVehicle = getVehicleById(vehicleId);
     const modelFile = localVehicle?.modelFile;
@@ -28,72 +24,80 @@ export default function VehicleViewer() {
       useGLTF.preload(`/models/${modelFile}`);
     }
   }, [vehicleId]);
-  // ─────────────────────────────────────────────────────────────────────────
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+
+    // D'abord, charger les données locales immédiatement pour éviter la page vide
+    const localVehicle = getVehicleById(vehicleId);
+    if (localVehicle) {
+      const normalized = {
+        ...localVehicle,
+        code: localVehicle.id,
+        name: `Véhicule ${localVehicle.propulsion || 'ICE'}`,
+        displacement: localVehicle.specs?.displacement,
+        power: localVehicle.specs?.power,
+        emissionNorm: localVehicle.specs?.emissionNorm,
+        transmission: localVehicle.specs?.transmission,
+      };
+      if (active) {
+        setVehicle(normalized);
+        setVehicleType(localVehicle.type);
+        setLoading(false);
+      }
+      if (localVehicle.modelFile) {
+        useGLTF.preload(`/models/${localVehicle.modelFile}`);
+      }
+    }
+
+    // Ensuite essayer l'API (enrichissement des données)
     fetchVehicleByCode(vehicleId).then((data) => {
       if (!active) return;
-      if (data) {
-        setVehicle(data);
+      if (data && data.id) {
+        // Priorité locale pour modelFile (nos fichiers optimisés existent localement)
+        const mergedModelFile = localVehicle?.modelFile || data.modelFile || 'peugeot_208.glb';
+        const prop = data.propulsion || localVehicle?.propulsion || 'ICE';
+        setVehicle({
+          ...data,
+          name: `Véhicule ${prop}`,
+          modelFile: mergedModelFile,
+          displacement: data.displacement || localVehicle?.specs?.displacement,
+          power: data.power || localVehicle?.specs?.power,
+          emissionNorm: data.emissionNorm || localVehicle?.specs?.emissionNorm,
+          transmission: data.transmission || localVehicle?.specs?.transmission,
+        });
         if (data?.type) setVehicleType(data.type);
-        // Preload aussi avec le modelFile de l'API (au cas où différent du local)
-        if (data.modelFile) useGLTF.preload(`/models/${data.modelFile}`);
-      } else {
-        // Fallback sur les données locales (API hors ligne)
-        const local = getVehicleById(vehicleId);
-        if (local) {
-          setVehicle({
-            ...local,
-            displacement: local.specs?.displacement,
-            power: local.specs?.power,
-            emissionNorm: local.specs?.emissionNorm,
-            transmission: local.specs?.transmission,
-          });
-          setVehicleType(local.type);
-        }
+        if (mergedModelFile) useGLTF.preload(`/models/${mergedModelFile}`);
+      } else if (!localVehicle) {
+        // Ni l'API ni le local ne connaissent ce véhicule
+        setVehicle(null);
       }
       setLoading(false);
+    }).catch(() => {
+      // L'API est hors ligne, on garde les données locales déjà chargées
+      if (active) setLoading(false);
     });
+
     return () => { active = false; };
   }, [vehicleId, setVehicleType]);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const r = await fetch('/api/systems');
-        if (!r.ok) return;
-        const data = await r.json();
-        if (!cancelled && Array.isArray(data) && data.length) {
-          const names = data.slice(0, 3).map((s) => s.name).join(', ');
-          setSystemsNote(`Catalogue API : ${names}${data.length > 3 ? '…' : ''}`);
-        }
-      } catch {
-        /* API hors ligne */
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
   if (loading) {
     return (
-      <div className="page-pad">
-        <div style={{ padding: '3rem', textAlign: 'center', background: '#f8fafc', borderRadius: '12px' }}>
-          <div style={{ animation: 'pulse 1.5s infinite', color: 'var(--accent-blue)', fontSize: '1.2rem', fontWeight: 600 }}>
-            Chargement du véhicule…
-          </div>
-        </div>
+      <div className="viewer-loading">
+        <div className="viewer-loading-spinner" />
+        <p>Chargement du véhicule…</p>
       </div>
     );
   }
 
   if (!vehicle) {
     return (
-      <div className="page-pad">
-        <p className="muted">Véhicule introuvable en base de données.</p>
-        <Link to="/vehicules">Retour aux véhicules</Link>
+      <div className="viewer-loading">
+        <p style={{ color: '#ef4444', fontWeight: 600 }}>Véhicule introuvable.</p>
+        <Link to={`/propulsion/${vehicleType || 'M1'}`} style={{ color: 'var(--primary)', marginTop: '1rem', display: 'block' }}>
+          ← Retour aux motorisations
+        </Link>
       </div>
     );
   }
@@ -104,15 +108,15 @@ export default function VehicleViewer() {
       <div><strong>Cylindrée / puissance :</strong> {vehicle.displacement || '—'} · {vehicle.power || '—'}</div>
       <div><strong>Norme dépollution :</strong> {vehicle.emissionNorm || '—'}</div>
       <div><strong>Transmission :</strong> {vehicle.transmission || '—'}</div>
-      {systemsNote && <div style={{ marginTop: 8, opacity: 0.85 }}>{systemsNote}</div>}
     </>
   );
 
   return (
-    <div className="page-pad viewer-page">
+    <div className="viewer-page">
+      {/* ── Toolbar ── */}
       <div className="viewer-toolbar">
-        <button type="button" className="back-link" onClick={() => navigate('/')}>
-          <ArrowLeft size={18} /> Retour au tableau de bord
+        <button type="button" className="back-link" onClick={() => navigate(`/propulsion/${vehicle.type || 'M1'}`)}>
+          <ArrowLeft size={16} /> Retour aux motorisations
         </button>
         <div className="viewer-title-block">
           <span className="chip-type">{vehicle.type}</span>
@@ -120,6 +124,7 @@ export default function VehicleViewer() {
         </div>
       </div>
 
+      {/* ── Split : 3D | Panneau ── */}
       <div className="viewer-split">
         <div className="viewer-3d">
           <Vehicle3D
@@ -143,4 +148,3 @@ export default function VehicleViewer() {
     </div>
   );
 }
-

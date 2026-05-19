@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Car, ArrowLeft, Search, FileText } from 'lucide-react';
 import { useVehicleType } from '../context/VehicleTypeContext';
@@ -33,15 +33,47 @@ function BrandLogo({ brandId, size = 24, color = '#0F172A' }) {
   return fn ? <div style={{ color }}>{fn(size)}</div> : null;
 }
 
+// ── Fallback local : si le backend ne retourne pas d'URL valide ──
+const LOCAL_THUMBS = {
+  p208:      '/veh_thumbs/p208.webp',
+  p208ev:    '/veh_thumbs/p208ev.webp',
+  p308:      '/veh_thumbs/p308.webp',
+  p508:      '/veh_thumbs/p508.webp',
+  p508sw:    '/veh_thumbs/p508sw.webp',
+  oastra:    '/veh_thumbs/oastra.webp',
+  cc3:       '/veh_thumbs/cc3.webp',
+  cc5x:      '/veh_thumbs/cc5x.webp',
+  ds3:       '/veh_thumbs/ds3.webp',
+  ds7:       '/veh_thumbs/ds3.webp',
+  ppartner:  '/veh_thumbs/ppartner.webp',
+  pexpert:   '/veh_thumbs/pexpert.webp',
+  pboxer:    '/veh_thumbs/pboxer.webp',
+  cberlingo: '/veh_thumbs/cberlingo.webp',
+  cjumpy:    '/veh_thumbs/cjumpy.webp',
+  cjumper:   '/veh_thumbs/cjumper.webp',
+  ocombo:    '/veh_thumbs/ocombo.webp',
+  ovivaro:   '/veh_thumbs/ovivaro.webp',
+  omovano:   '/veh_thumbs/omovano.webp',
+};
+
+function getThumb(v) {
+  // Priorité : URL locale connue → champ thumb du backend → placeholder
+  const code = (v.code || v.id || '').toLowerCase();
+  if (LOCAL_THUMBS[code]) return LOCAL_THUMBS[code];
+  if (v.thumb && v.thumb.startsWith('/')) return v.thumb;
+  return '/vehicle_m1.png'; // placeholder générique
+}
+
 function VehicleTile({ v, on3d }) {
   const prop = PROPULSION_COLORS[v.propulsion] || PROPULSION_COLORS.ICE;
+  const imgSrc = getThumb(v);
   return (
     <motion.div variants={item} style={{ height: '100%' }}>
       <motion.div
         className="glass-card veh-tile"
         whileHover={{ y: -6, transition: { duration: 0.22 } }}
         whileTap={{ scale: 0.99 }}
-        onClick={() => on3d(v.code)}
+        onClick={() => on3d(v.code || v.id)}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => { if (e.key === 'Enter') on3d(v.code); }}
@@ -49,30 +81,36 @@ function VehicleTile({ v, on3d }) {
       >
         <div className="veh-tile-img-wrap">
           <img
-            src={v.thumb}
+            src={imgSrc}
             alt={v.name}
             className="veh-tile-img"
-            referrerPolicy="no-referrer"
+            onError={(e) => { e.target.src = '/vehicle_m1.png'; }}
           />
           <div className="veh-tile-brand"><BrandLogo brandId={v.brand} size={22} /></div>
         </div>
         <div className="veh-tile-body">
-          <div className="veh-tile-name">{v.name}</div>
+          <div className="veh-tile-name">Véhicule {prop.label.toLowerCase()}</div>
           <div className="veh-tile-sub">{v.engineLabel}</div>
-          <span className="prop-pill" style={{ background: prop.bg, color: prop.text }}>{prop.label}</span>
-          <button type="button" className="veh-cta">
-            <Car size={14} /> Voir en 3D
-          </button>
+          <div className="veh-tile-actions">
+            <span className="prop-pill" style={{ background: prop.bg, color: prop.text }}>{prop.label}</span>
+            <button type="button" className="veh-cta">
+              <Car size={14} /> Voir en 3D
+            </button>
+          </div>
         </div>
       </motion.div>
     </motion.div>
   );
 }
 
+
 export default function VehiclesPage() {
   const navigate = useNavigate();
   const reduce = useReducedMotion();
   const { vehicleType } = useVehicleType();
+  const [searchParams] = useSearchParams();
+  const selectedPropulsion = searchParams.get('propulsion');
+
   const [searchVehicle, setSearchVehicle] = React.useState('');
   const [searchRegulation, setSearchRegulation] = React.useState('');
   const [vehicles, setVehicles] = React.useState([]);
@@ -92,6 +130,17 @@ export default function VehiclesPage() {
 
   // Filter logic
   const filteredVehicles = vehicles.filter((v) => {
+    // 0. Filtrage strict demandé par le manager (Mock 3D)
+    if (selectedPropulsion === 'ICE') {
+      const code = (v.code || v.id || '').toLowerCase();
+      if (code !== 'oastra' && !v.name?.toLowerCase().includes('astra')) return false;
+    } else if (selectedPropulsion === 'BEV' || selectedPropulsion === 'PHEV') {
+      return false; // Pas encore de modèles 3D pour hybride/électrique
+    } else if (selectedPropulsion) {
+      // Si on a une propulsion spécifique, filtrer par celle-ci au moins
+      if (v.propulsion !== selectedPropulsion) return false;
+    }
+
     // 1. Filtrage par véhicule (Marque, modèle, motorisation)
     const qV = (searchVehicle || '').toLowerCase().trim();
     const matchVeh = !qV ||
@@ -121,20 +170,23 @@ export default function VehiclesPage() {
 
   return (
     <div className="page-pad">
-      <div className="viewer-toolbar">
-        <button type="button" className="back-link" onClick={() => navigate('/')}>
-          <ArrowLeft size={16} /> Retour au tableau de bord
-        </button>
-      </div>
+      <button
+        type="button"
+        className="back-link"
+        onClick={() => navigate(`/propulsion/${vehicleType}`)}
+        style={{ marginBottom: '1.25rem' }}
+      >
+        <ArrowLeft size={16} /> Retour aux motorisations
+      </button>
 
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <h1 className="page-h1">Véhicules disponibles</h1>
+        <h1 className="page-h1">Modèle d'étude 3D</h1>
         <p className="page-lead">
-          {BRANDS[vehicleType]?.map((b) => b.name).join(' · ')}
+          Sélectionnez le véhicule de démonstration pour inspecter les points d'homologation.
         </p>
 
         {/* Barre de filtres Recherche */}
@@ -209,7 +261,7 @@ export default function VehiclesPage() {
             animate="show"
           >
             {filteredVehicles.map((v) => (
-              <VehicleTile key={v.id} v={v} on3d={(id) => navigate(`/vehicule/${id}`)} />
+              <VehicleTile key={v.id || v.code} v={v} on3d={(id) => navigate(`/vehicule/${id}`)} />
             ))}
           </motion.div>
         ) : (

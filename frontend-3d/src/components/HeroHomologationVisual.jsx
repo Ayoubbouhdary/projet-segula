@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import React, { useId } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
@@ -35,9 +36,10 @@ function FloatingChip({ label, style, delay }) {
 }
 
 export default function HeroHomologationVisual({ vehicleType }) {
-  const uid = useId().replace(/:/g, '');
+  const uid = useId().replaceAll(':', '');
   const gradId = `bp-grad-${uid}`;
   const gridId = `bp-grid-${uid}`;
+  const glowId = `bp-glow-${uid}`;
   const isM1 = vehicleType === 'M1';
   const path = isM1 ? PATH_M1 : PATH_N1;
   const chips = isM1 ? CHIPS_M1 : CHIPS_N1;
@@ -51,49 +53,70 @@ export default function HeroHomologationVisual({ vehicleType }) {
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.25 } }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
     >
+      <div className="hero-bp__ambient hero-bp__ambient--one" aria-hidden />
+      <div className="hero-bp__ambient hero-bp__ambient--two" aria-hidden />
       <div className="hero-bp__mesh" style={{ '--bp-accent': accent }} aria-hidden />
+      <div className="hero-bp__frame" aria-hidden />
       <svg className="hero-bp__svg" viewBox="0 0 380 160" role="img" aria-label={isM1 ? 'Schéma berline homologation' : 'Schéma utilitaire homologation'}>
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor={accent} stopOpacity="0.15" />
-            <stop offset="50%" stopColor={accent} stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#0891B2" stopOpacity="0.35" />
+            <stop offset="0%" stopColor={accent} stopOpacity="0.16" />
+            <stop offset="48%" stopColor={accent} stopOpacity="0.88" />
+            <stop offset="100%" stopColor="#22D3EE" stopOpacity="0.38" />
           </linearGradient>
+          <radialGradient id={glowId} cx="50%" cy="48%" r="66%">
+            <stop offset="0%" stopColor={accent} stopOpacity="0.14" />
+            <stop offset="58%" stopColor={accent} stopOpacity="0.03" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
           <pattern id={gridId} width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" strokeWidth="0.35" opacity="0.12" />
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="currentColor" strokeWidth="0.35" opacity="0.1" />
           </pattern>
+          <filter id={`shadow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#2563EB" floodOpacity="0.12" />
+          </filter>
         </defs>
         <rect width="100%" height="100%" fill={`url(#${gridId})`} color="#0f172a" />
-        <motion.path
-          d={path}
-          fill="none"
-          stroke={`url(#${gradId})`}
-          strokeWidth="2.2"
-          strokeLinejoin="round"
+        <rect width="100%" height="100%" fill={`url(#${glowId})`} />
+        <motion.g filter={`url(#shadow-${uid})`}>
+          <motion.path
+            d={path}
+            fill="rgba(255,255,255,0.08)"
+            stroke={`url(#${gradId})`}
+            strokeWidth="2.45"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            initial={{ pathLength: 0, opacity: 0.42 }}
+            animate={{ pathLength: [0, 1, 0], opacity: [0.58, 1, 0.58] }}
+            transition={{
+              pathLength: { duration: 5.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.4 },
+              opacity: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
+            }}
+          />
+          <motion.path
+            d={path}
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="0.6"
+            style={{ transform: 'translate(1px, 1px)' }}
+            initial={{ opacity: 0.1 }}
+            animate={{ opacity: [0.08, 0.22, 0.08] }}
+            transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </motion.g>
+        <path
+          d="M52 116 L286 110"
+          stroke="rgba(255,255,255,0.42)"
+          strokeWidth="1.2"
           strokeLinecap="round"
-          initial={{ pathLength: 0, opacity: 0.5 }}
-          animate={{ pathLength: [0, 1, 0], opacity: [0.65, 1, 0.65] }}
-          transition={{
-            pathLength: { duration: 4.5, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.35 },
-            opacity: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
-          }}
-        />
-        <motion.path
-          d={path}
-          fill="none"
-          stroke={accent}
-          strokeWidth="0.85"
-          style={{ transform: 'translate(2px, 3px)' }}
-          initial={{ opacity: 0.12 }}
-          animate={{ opacity: [0.12, 0.32, 0.12] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+          opacity="0.5"
         />
       </svg>
-      <FloatingChip label={chips[0]} style={{ top: '8%', left: '4%' }} delay={0} />
-      <FloatingChip label={chips[1]} style={{ top: '18%', right: '6%' }} delay={0.4} />
-      <FloatingChip label={chips[2]} style={{ bottom: '22%', left: '8%' }} delay={0.8} />
-      <FloatingChip label={chips[3]} style={{ bottom: '12%', right: '10%' }} delay={1.2} />
-      <FloatingChip label={chips[4]} style={{ top: '42%', right: '2%' }} delay={1.6} />
+      <FloatingChip label={chips[0]} style={{ top: '7%', left: '4%' }} delay={0} />
+      <FloatingChip label={chips[1]} style={{ top: '20%', right: '6%' }} delay={0.35} />
+      <FloatingChip label={chips[2]} style={{ bottom: '26%', left: '7%' }} delay={0.7} />
+      <FloatingChip label={chips[3]} style={{ bottom: '17%', right: '9%' }} delay={1.05} />
+      <FloatingChip label={chips[4]} style={{ top: '44%', right: '2.5%' }} delay={1.4} />
       <div className="hero-bp__legend">
         <span className="hero-bp__legend-dot" style={{ background: accent }} />
         {isM1 ? 'Parcours homologation — VP (M1)' : 'Parcours homologation — utilitaire (N1)'}

@@ -1,0 +1,359 @@
+% ========================================================
+% PAGE DE TITRE DU CHAPITRE 3 (Cadre vert - CENTRÉ)
+% ========================================================
+
+\newpage
+\thispagestyle{plain}
+
+\vspace*{\fill}
+
+\begin{center}
+    \begin{tikzpicture}
+        \node[draw=EmsiGreen, line width=2pt, inner sep=12pt, rounded corners=3pt, minimum width=14cm, align=center] {
+            \parbox{12cm}{\centering\color{black}\fontsize{22}{26}\selectfont\bfseries Chapitre 3 : \\[5pt] Technologies et outils utilisés}
+        };
+    \end{tikzpicture}
+\end{center}
+
+\vspace*{\fill}
+
+\newpage
+
+% ========================================================
+% INTRODUCTION DU CHAPITRE 3
+% ========================================================
+\setcounter{chapter}{3}
+\setcounter{section}{0}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+La réussite d'un projet logiciel de cette envergure repose en grande partie sur la pertinence des choix technologiques effectués en amont. Ce chapitre présente l'ensemble de l'écosystème technique mobilisé pour concevoir et développer la plateforme Web de gestion des essais d'homologation automobile.
+
+Ces choix ont été guidés par trois impératifs majeurs : garantir des performances graphiques 3D de haute qualité directement dans le navigateur, assurer la robustesse et la sécurité du backend métier, et faciliter la maintenabilité à long terme du système. Nous passerons en revue les technologies frontend, les frameworks backend, le système de gestion de base de données, les outils de sécurité, les modules d'Intelligence Artificielle, ainsi que les environnements de développement et de collaboration adoptés.
+
+% ========================================================
+% 3.1 ARCHITECTURE GLOBALE DE LA SOLUTION
+% ========================================================
+\setcounter{section}{1}
+\section*{\textbf{3.1 Architecture globale de la solution}}
+\addcontentsline{toc}{section}{3.1 Architecture globale de la solution}
+
+La plateforme développée repose sur une architecture de type \textbf{client-serveur découplée}, communément appelée architecture \textit{Full-Stack}. Cette approche sépare clairement les responsabilités entre le frontend (interface utilisateur 3D) et le backend (logique métier et données), facilitant ainsi la mise à l'échelle et la maintenance indépendante de chaque couche.
+
+La communication entre les deux parties s'effectue exclusivement via des \textbf{API RESTful sécurisées}, dont chaque requête est protégée par un jeton d'authentification JWT émis par le serveur d'identité Keycloak. Cette séparation stricte des couches est illustrée dans le tableau récapitulatif en fin de chapitre.
+
+% ========================================================
+% 3.2 TECHNOLOGIES FRONTEND
+% ========================================================
+\setcounter{section}{2}
+\section*{\textbf{3.2 Technologies Frontend}}
+\addcontentsline{toc}{section}{3.2 Technologies Frontend}
+
+\setcounter{subsection}{1}
+\subsection*{\textbf{3.2.1 React.js}}
+\addcontentsline{toc}{subsection}{3.2.1 React.js}
+
+\textbf{React.js} (version 18) est la bibliothèque JavaScript principale choisie pour la construction de l'interface utilisateur. Développée et maintenue par Meta (Facebook), React repose sur le paradigme des \textbf{composants réutilisables} et d'un \textbf{DOM virtuel} (Virtual DOM) permettant des mises à jour de l'interface extrêmement performantes.
+
+Dans le cadre de ce projet, React a été retenu pour plusieurs raisons déterminantes :
+
+\begin{itemize}[leftmargin=*, topsep=4pt, itemsep=6pt]
+    \item \textbf{Architecture componentielle} : Chaque panneau de l'interface (sélecteur de véhicule, panneau de réglementation, visionneuse 3D) est encapsulé dans un composant indépendant et réutilisable.
+    \item \textbf{Gestion d'état réactive} : L'utilisation des \textit{hooks} (\texttt{useState}, \texttt{useEffect}, \texttt{useRef}) permet de synchroniser en temps réel l'état du composant 3D sélectionné avec le panneau normatif affiché.
+    \item \textbf{Écosystème riche} : La disponibilité de bibliothèques tierces matures (Three.js, Framer Motion) facilite l'intégration de fonctionnalités avancées sans redévelopper l'existant.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{react_logo.png}
+    \caption{Logo de React.js}
+    \label{fig:react}
+\end{figure}
+
+% ========================================================
+% 3.2.2 VITE
+% ========================================================
+\setcounter{subsection}{2}
+\subsection*{\textbf{3.2.2 Vite — Outil de build et de développement}}
+\addcontentsline{toc}{subsection}{3.2.2 Vite}
+
+\textbf{Vite} est l'outil de build et de serveur de développement utilisé pour ce projet. Contrairement à Webpack, Vite exploite les \textbf{modules ES natifs} du navigateur pour offrir un démarrage quasi-instantané du serveur de développement, quel que soit le nombre de fichiers dans le projet.
+
+Vite présente plusieurs avantages décisifs pour ce projet :
+
+\begin{itemize}[leftmargin=*, topsep=4pt, itemsep=6pt]
+    \item \textbf{HMR ultra-rapide} : Le \textit{Hot Module Replacement} (remplacement à chaud des modules) permet de voir les modifications du code 3D ou CSS répercutées dans le navigateur en moins d'une seconde, sans rechargement complet.
+    \item \textbf{Optimisation de production} : Lors du build final, Vite utilise \textit{Rollup} pour produire des bundles optimisés avec \textit{tree-shaking}, réduisant considérablement la taille des fichiers envoyés au client.
+    \item \textbf{Support natif de GLTF et assets 3D} : La configuration de Vite a été adaptée pour traiter et servir correctement les fichiers de modèles 3D au format \texttt{.glb} et \texttt{.gltf}.
+\end{itemize}
+
+% ========================================================
+% 3.2.3 THREE.JS ET REACT THREE FIBER
+% ========================================================
+\setcounter{subsection}{3}
+\subsection*{\textbf{3.2.3 Three.js et React Three Fiber}}
+\addcontentsline{toc}{subsection}{3.2.3 Three.js et React Three Fiber}
+
+\textbf{Three.js} est la bibliothèque JavaScript de référence mondiale pour le rendu 3D dans le navigateur. Elle fournit une abstraction de haut niveau au-dessus de l'API \textbf{WebGL} (Web Graphics Library), permettant de créer et animer des scènes tridimensionnelles complexes sans manipuler directement les shaders GLSL.
+
+Dans notre architecture React, Three.js est utilisé via l'intégration \textbf{React Three Fiber} (\texttt{@react-three/fiber}), qui expose l'ensemble des primitives Three.js sous forme de composants React déclaratifs. La bibliothèque complémentaire \textbf{@react-three/drei} fournit quant à elle des helpers prêts à l'emploi (contrôles orbitaux, chargeur GLTF, ombres).
+
+Les fonctionnalités Three.js exploitées dans le projet sont les suivantes :
+
+\begin{itemize}[leftmargin=*, topsep=4pt, itemsep=6pt]
+    \item \textbf{Chargement GLTF/GLB} : Importation du modèle volumétrique du véhicule Stellantis via le \texttt{GLTFLoader}, préservant la hiérarchie des maillages (mesh) de chaque composant physique.
+    \item \textbf{Raycasting interactif} : Détection précise du composant cliqué par l'ingénieur grâce au mécanisme de \textit{raycasting}, qui projette un rayon depuis la caméra à travers le point de clic pour identifier l'objet 3D intersecté.
+    \item \textbf{Matériaux et surbrillance} : Modification dynamique du matériau (\texttt{MeshStandardMaterial}) du composant sélectionné pour le mettre en surbrillance visuelle.
+    \item \textbf{Contrôles orbitaux} : Navigation intuitive (rotation, zoom, panoramique) autour du modèle via \texttt{OrbitControls}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{threejs_logo.png}
+    \caption{Logo de Three.js, moteur de rendu 3D WebGL}
+    \label{fig:threejs}
+\end{figure}
+
+% ========================================================
+% 3.2.4 FRAMER MOTION
+% ========================================================
+\setcounter{subsection}{4}
+\subsection*{\textbf{3.2.4 Framer Motion}}
+\addcontentsline{toc}{subsection}{3.2.4 Framer Motion}
+
+\textbf{Framer Motion} est la bibliothèque d'animation choisie pour enrichir l'expérience utilisateur du frontend. Elle permet de définir des animations déclaratives directement dans le JSX React, en animant les propriétés CSS, SVG ou les transformations 3D des composants.
+
+Dans le cadre de ce projet, Framer Motion a été utilisé pour animer l'apparition des panneaux de réglementation, les transitions entre les différentes vues du tableau de bord, et les effets \textit{hover} des cartes de véhicules. Ces micro-animations contribuent à rendre l'interface plus intuitive et à guider naturellement l'attention de l'ingénieur vers les informations pertinentes.
+
+% ========================================================
+% 3.3 TECHNOLOGIES BACKEND
+% ========================================================
+\setcounter{section}{3}
+\section*{\textbf{3.3 Technologies Backend}}
+\addcontentsline{toc}{section}{3.3 Technologies Backend}
+
+\setcounter{subsection}{1}
+\subsection*{\textbf{3.3.1 Java et Spring Boot}}
+\addcontentsline{toc}{subsection}{3.3.1 Java et Spring Boot}
+
+Le cœur métier de la plateforme repose sur \textbf{Spring Boot} (version 3.x), un framework Java open-source édité par VMware Pivotal. Spring Boot permet de créer des applications Java autonomes, prêtes pour la production, en minimisant la configuration nécessaire grâce au principe de \textbf{convention over configuration}.
+
+Le choix de Spring Boot pour ce projet se justifie par les éléments suivants :
+
+\begin{itemize}[leftmargin=*, topsep=4pt, itemsep=6pt]
+    \item \textbf{API REST robuste} : Spring MVC (intégré à Spring Boot) fournit le framework permettant d'exposer les endpoints REST consommés par le frontend React. Les annotations \texttt{@RestController}, \texttt{@GetMapping} et \texttt{@PostMapping} structurent clairement la couche de contrôleurs.
+    \item \textbf{Spring Data JPA} : L'abstraction ORM (Object-Relational Mapping) de Spring Data JPA, basée sur Hibernate, permet de mapper les entités métier Java (Véhicule, Composant, Réglementation, EssaiHomologation) directement aux tables PostgreSQL, sans écrire de SQL manuel.
+    \item \textbf{Spring Security} : Intégration native avec les mécanismes d'authentification OAuth2/JWT émis par Keycloak, permettant de sécuriser chaque endpoint de l'API.
+    \item \textbf{Architecture en couches} : La structure du projet respecte le patron \textit{Controller → Service → Repository}, garantissant une séparation claire des responsabilités et une testabilité optimale.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{springboot_logo.png}
+    \caption{Logo de Spring Boot}
+    \label{fig:springboot}
+\end{figure}
+
+% ========================================================
+% 3.3.2 MAVEN
+% ========================================================
+\setcounter{subsection}{2}
+\subsection*{\textbf{3.3.2 Apache Maven}}
+\addcontentsline{toc}{subsection}{3.3.2 Apache Maven}
+
+\textbf{Apache Maven} est l'outil de gestion de build et de dépendances utilisé pour le projet Spring Boot. Via le fichier de configuration \texttt{pom.xml}, Maven automatise le téléchargement des dépendances (Spring Boot Starter Web, Spring Data JPA, PostgreSQL Driver, Spring Security OAuth2), la compilation du code source Java, et l'empaquetage de l'application en un fichier \texttt{.jar} exécutable.
+
+% ========================================================
+% 3.4 BASE DE DONNÉES
+% ========================================================
+\setcounter{section}{4}
+\section*{\textbf{3.4 Base de données — PostgreSQL}}
+\addcontentsline{toc}{section}{3.4 Base de données — PostgreSQL}
+
+\setcounter{subsection}{1}
+\subsection*{\textbf{3.4.1 PostgreSQL}}
+\addcontentsline{toc}{subsection}{3.4.1 PostgreSQL}
+
+\textbf{PostgreSQL} (version 15) est le système de gestion de base de données relationnelle (SGBDR) retenu pour persister l'ensemble des données métier de la plateforme. Reconnu pour sa robustesse, sa conformité aux standards SQL et ses performances sur les volumes de données importants, PostgreSQL est particulièrement adapté aux environnements industriels.
+
+La base de données structurée autour du schéma relationnel du projet comprend les entités principales suivantes :
+
+\begin{itemize}[leftmargin=*, topsep=4pt, itemsep=6pt]
+    \item \textbf{Véhicule} : Référentiel des modèles Stellantis, incluant le code T-V-V, la marque et l'année de production.
+    \item \textbf{Composant} : Table des organes physiques du véhicule, identifiés par leur nom de maillage 3D.
+    \item \textbf{Réglementation} : Base des normes applicables (WLTP, ADAS, R51, CEM), avec leur description et leur référence légale.
+    \item \textbf{EssaiHomologation} : Table de liaison traçant chaque décision GO/NO-GO d'un ingénieur sur une réglementation donnée.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\textwidth]{postgresql_logo.png}
+    \caption{Logo de PostgreSQL}
+    \label{fig:postgresql}
+\end{figure}
+
+% ========================================================
+% 3.5 SÉCURITÉ ET GESTION DES IDENTITÉS
+% ========================================================
+\setcounter{section}{5}
+\section*{\textbf{3.5 Sécurité — Keycloak}}
+\addcontentsline{toc}{section}{3.5 Sécurité — Keycloak}
+
+\setcounter{subsection}{1}
+\subsection*{\textbf{3.5.1 Keycloak : Serveur d'identité (IAM)}}
+\addcontentsline{toc}{subsection}{3.5.1 Keycloak}
+
+\textbf{Keycloak} est un serveur open-source de gestion des identités et des accès (IAM — Identity and Access Management), développé par Red Hat. Il implémente les protocoles standards \textbf{OpenID Connect} et \textbf{OAuth 2.0}, et fournit une solution de \textbf{Single Sign-On (SSO)} clé en main.
+
+Dans l'architecture de notre plateforme, Keycloak joue un rôle central :
+
+\begin{itemize}[leftmargin=*, topsep=4pt, itemsep=6pt]
+    \item \textbf{Authentification centralisée} : Les ingénieurs et administrateurs s'authentifient via la page de connexion Keycloak. En cas de succès, Keycloak émet un \textbf{Token JWT} (JSON Web Token) signé numériquement.
+    \item \textbf{Contrôle d'accès basé sur les rôles (RBAC)} : Des rôles distincts (\textit{ROLE\_ENGINEER}, \textit{ROLE\_ADMIN}) sont définis dans Keycloak. Spring Security vérifie le rôle contenu dans le token à chaque requête pour n'autoriser que les actions permises.
+    \item \textbf{Aucun mot de passe stocké dans l'application} : La délégation de l'authentification à Keycloak garantit qu'aucune donnée sensible d'identification n'est gérée directement par le code applicatif.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth]{keycloak_logo.png}
+    \caption{Logo de Keycloak (Red Hat)}
+    \label{fig:keycloak}
+\end{figure}
+
+% ========================================================
+% 3.6 INTELLIGENCE ARTIFICIELLE
+% ========================================================
+\setcounter{section}{6}
+\section*{\textbf{3.6 Module d'Intelligence Artificielle}}
+\addcontentsline{toc}{section}{3.6 Module d'Intelligence Artificielle}
+
+\setcounter{subsection}{1}
+\subsection*{\textbf{3.6.1 API Gemini (Google DeepMind)}}
+\addcontentsline{toc}{subsection}{3.6.1 API Gemini}
+
+Pour doter la plateforme d'une couche d'Intelligence Artificielle générative, nous avons intégré l'\textbf{API Gemini} de Google DeepMind. Gemini est un modèle de langage de grande taille (LLM — Large Language Model) multimodal, capable de traiter et de générer du texte en langage naturel avec une très haute précision.
+
+L'intégration de Gemini dans notre backend Spring Boot permet de fournir les fonctionnalités intelligentes suivantes :
+
+\begin{itemize}[leftmargin=*, topsep=4pt, itemsep=6pt]
+    \item \textbf{Résumé automatique de réglementation} : Lorsqu'un ingénieur sélectionne un composant 3D, le texte intégral de la norme applicable est transmis à l'API Gemini, qui en retourne un résumé clair et concis en quelques secondes.
+    \item \textbf{Extraction d'exigences clés} : Le modèle identifie et extrait les conditions d'essais critiques (valeurs limites, protocoles de mesure) depuis les longs documents réglementaires PDF.
+    \item \textbf{Suggestion de plans d'essais} : Sur la base du composant et de la réglementation identifiés, Gemini peut suggérer une séquence d'essais appropriée.
+\end{itemize}
+
+L'appel à l'API s'effectue côté backend (Java), garantissant que la clé API confidentielle n'est jamais exposée au frontend.
+
+% ========================================================
+% 3.7 OUTILS DE DÉVELOPPEMENT ET COLLABORATION
+% ========================================================
+\setcounter{section}{7}
+\section*{\textbf{3.7 Outils de développement et collaboration}}
+\addcontentsline{toc}{section}{3.7 Outils de développement et collaboration}
+
+\setcounter{subsection}{1}
+\subsection*{\textbf{3.7.1 Environnements de développement (IDE)}}
+\addcontentsline{toc}{subsection}{3.7.1 Environnements de développement}
+
+Deux environnements de développement intégrés ont été utilisés tout au long du projet, chacun adapté à sa couche technologique :
+
+\begin{itemize}[leftmargin=*, topsep=4pt, itemsep=6pt]
+    \item \textbf{IntelliJ IDEA (JetBrains)} : Utilisé pour le développement du backend Spring Boot en Java. IntelliJ offre une auto-complétion avancée, un débogueur intégré, et une intégration native avec Maven et Spring Boot pour un cycle de développement fluide.
+    \item \textbf{Visual Studio Code (Microsoft)} : Utilisé pour le développement du frontend React.js. L'écosystème d'extensions de VS Code (ESLint, Prettier, React Developer Tools) en fait l'éditeur de référence pour le développement JavaScript moderne.
+\end{itemize}
+
+% ========================================================
+% 3.7.2 GIT ET GITHUB
+% ========================================================
+\setcounter{subsection}{2}
+\subsection*{\textbf{3.7.2 Git et GitHub}}
+\addcontentsline{toc}{subsection}{3.7.2 Git et GitHub}
+
+\textbf{Git} est le système de contrôle de version distribué utilisé pour gérer l'historique du code source du projet. \textbf{GitHub} constitue la plateforme d'hébergement distante permettant de sauvegarder, partager et collaborer sur le dépôt de code.
+
+La stratégie de branches adoptée suit le modèle \textbf{Git Flow} simplifié : une branche \texttt{main} pour le code stable, et des branches de fonctionnalités (\texttt{feature/3d-viewer}, \texttt{feature/ai-module}) mergées après revue de code.
+
+% ========================================================
+% 3.7.3 POSTMAN
+% ========================================================
+\setcounter{subsection}{3}
+\subsection*{\textbf{3.7.3 Postman — Tests des API REST}}
+\addcontentsline{toc}{subsection}{3.7.3 Postman}
+
+\textbf{Postman} est l'outil utilisé pour tester et valider manuellement les endpoints REST de l'API Spring Boot. Il permet d'envoyer des requêtes HTTP (GET, POST, PUT, DELETE) avec des headers d'authentification JWT, de vérifier les réponses JSON retournées et de détecter rapidement les anomalies de comportement avant l'intégration avec le frontend.
+
+% ========================================================
+% 3.7.4 DOCKER
+% ========================================================
+\setcounter{subsection}{4}
+\subsection*{\textbf{3.7.4 Docker — Conteneurisation}}
+\addcontentsline{toc}{subsection}{3.7.4 Docker}
+
+\textbf{Docker} est la plateforme de conteneurisation utilisée pour packager et déployer les différentes briques de l'application (backend Spring Boot, serveur Keycloak, base de données PostgreSQL) sous forme de conteneurs isolés et portables.
+
+L'orchestration de ces conteneurs est définie dans un fichier \texttt{docker-compose.yml}, permettant de lancer l'intégralité de l'environnement applicatif avec une seule commande. Cette approche garantit une parfaite reproductibilité de l'environnement entre le poste de développement et le serveur de production.
+
+% ========================================================
+% 3.8 TABLEAU RÉCAPITULATIF DES TECHNOLOGIES
+% ========================================================
+\setcounter{section}{8}
+\section*{\textbf{3.8 Tableau récapitulatif des technologies}}
+\addcontentsline{toc}{section}{3.8 Tableau récapitulatif des technologies}
+
+Le \textbf{Tableau \ref{tab:technologies}} présente une synthèse complète de l'ensemble des technologies et outils mobilisés dans ce projet, organisés par couche applicative.
+
+\begin{table}[H]
+\centering
+\caption{Récapitulatif des technologies utilisées par couche}
+\label{tab:technologies}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|>{\bfseries\color{EmsiGreen}}p{3.2cm}|p{3.5cm}|p{7cm}|}
+\hline
+\textbf{\color{black}Couche} & \textbf{\color{black}Technologie / Outil} & \textbf{\color{black}Rôle dans le projet} \\
+\hline
+Frontend & React.js 18 & Construction de l'interface utilisateur componentielle \\
+\hline
+Frontend & Vite & Serveur de développement et outil de build optimisé \\
+\hline
+Frontend & Three.js / R3F & Rendu 3D WebGL, chargement GLTF, raycasting interactif \\
+\hline
+Frontend & Framer Motion & Animations et transitions de l'interface utilisateur \\
+\hline
+Backend & Java 17 + Spring Boot 3 & Logique métier, exposition des API RESTful \\
+\hline
+Backend & Spring Data JPA & Mapping objet-relationnel avec PostgreSQL \\
+\hline
+Backend & Apache Maven & Gestion des dépendances et build Java \\
+\hline
+Base de données & PostgreSQL 15 & Persistance des véhicules, composants, réglementations \\
+\hline
+Sécurité & Keycloak & IAM, SSO, émission de tokens JWT, gestion des rôles \\
+\hline
+Intelligence Artificielle & API Gemini (Google) & Résumés normatifs, extraction d'exigences, suggestions \\
+\hline
+IDE Backend & IntelliJ IDEA & Développement et débogage du code Java Spring Boot \\
+\hline
+IDE Frontend & Visual Studio Code & Développement et débogage du code React.js \\
+\hline
+Versioning & Git / GitHub & Gestion du code source et collaboration \\
+\hline
+Tests API & Postman & Validation manuelle des endpoints REST \\
+\hline
+Déploiement & Docker / Compose & Conteneurisation et orchestration des services \\
+\hline
+Gestion de projet & Jira & Suivi des Sprints, Backlog et User Stories \\
+\hline
+\end{tabular}
+\end{table}
+
+% ========================================================
+% CONCLUSION DU CHAPITRE 3
+% ========================================================
+\subsection*{\textbf{Conclusion du chapitre}}
+\addcontentsline{toc}{subsection}{Conclusion du chapitre}
+
+Ce chapitre a permis de dresser un panorama exhaustif de l'écosystème technologique sélectionné pour la réalisation de ce projet. Chaque choix technologique répond à une exigence précise identifiée lors de l'analyse des besoins : \textbf{React.js} et \textbf{Three.js} pour la richesse de l'expérience 3D interactive, \textbf{Spring Boot} pour la robustesse du backend métier, \textbf{PostgreSQL} pour la fiabilité du stockage relationnel, \textbf{Keycloak} pour la rigueur de la sécurité, et \textbf{l'API Gemini} pour l'apport de valeur ajoutée par l'Intelligence Artificielle.
+
+Ces briques technologiques, modernes et éprouvées industriellement, constituent une fondation solide pour le chapitre suivant, qui sera consacré à la réalisation concrète de la solution et à la présentation des résultats obtenus.
+
+\newpage
